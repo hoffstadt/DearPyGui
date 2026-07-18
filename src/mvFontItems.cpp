@@ -37,9 +37,12 @@ mvFont::~mvFont()
 {
 	if (_fontPtr)
 	{
-		mvSubmitTask([=]() {
+		// From now on, the lambda will own the ImGui font.  We also explicitly
+		// capture `_fontPtr` with an alias so that the lambda does not need to
+		// capture `this` (which will be invalid by the moment it runs).
+		mvSubmitTask([font=_fontPtr]() {
 			ImGuiIO& io = ImGui::GetIO();
-			io.Fonts->RemoveFont(_fontPtr);
+			io.Fonts->RemoveFont(font);
 		}, true);
 	}
 }
