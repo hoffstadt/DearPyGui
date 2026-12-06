@@ -123,10 +123,9 @@ mvCleanupViewport(mvViewport& viewport)
 
     glfwDestroyWindow(viewportData->handle);
     glfwTerminate();
-    StopRendering();
 
     delete viewportData;
-    viewportData = nullptr;
+    viewport.platformSpecifics = nullptr;
 }
 
  void
