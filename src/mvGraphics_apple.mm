@@ -42,7 +42,7 @@ resize_swapchain(mvGraphics &graphics, int width, int height)
 void
 cleanup_graphics(mvGraphics &graphics)
 {
-
+    ImGui_ImplMetal_Shutdown();
 }
 
 void

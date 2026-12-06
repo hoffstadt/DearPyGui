@@ -49,8 +49,6 @@ mvPrerender()
     mvViewport* viewport = GContext->viewport;
     auto viewportData = (mvViewportData*)viewport->platformSpecifics;
 
-    viewport->running = !glfwWindowShouldClose(viewportData->handle);
-
     if (viewport->posDirty)
     {
         glfwSetWindowPos(viewportData->handle, viewport->xpos, viewport->ypos);
@@ -118,7 +116,6 @@ mvCleanupViewport(mvViewport& viewport)
     auto viewportData = (mvViewportData*)viewport.platformSpecifics;
 
     // Cleanup
-    ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();
 
     glfwDestroyWindow(viewportData->handle);

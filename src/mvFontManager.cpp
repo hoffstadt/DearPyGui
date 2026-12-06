@@ -184,9 +184,9 @@ mvFontManager::updateAtlas()
 	{
 		ImGuiContext& g = *GImGui;
 		auto item = _defaultFont.lock();
-		IM_ASSERT(item->type == mvAppItemType::mvFont && "The default font must be a mvFont.");
 		if (item)
 		{
+			IM_ASSERT(item->type == mvAppItemType::mvFont && "The default font must be a mvFont.");
 			auto font = static_cast<mvFont*>(item.get());
 			io.FontDefault = font->getFontPtr();
 			g.Style.FontSizeBase = font->getSize();

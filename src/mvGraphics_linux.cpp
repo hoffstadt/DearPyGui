@@ -27,7 +27,7 @@ resize_swapchain(mvGraphics& graphics, int width, int height)
 void
 cleanup_graphics(mvGraphics& graphics)
 {
-
+    ImGui_ImplOpenGL3_Shutdown();
 }
 
 void

@@ -17,7 +17,6 @@ struct GLFWwindow;
 
 struct mvViewport
 {
-	b8 running = true;
 	b8 shown = false;
 	b8 resized = false;
 

@@ -2625,6 +2625,7 @@ destroy_context(PyObject* self, PyObject* args, PyObject* kwargs)
 			mvToolManager::Reset();
 			ClearItemRegistry(*GContext->itemRegistry);
 
+			cleanup_graphics(GContext->graphics);
 			mvCleanupViewport(*GContext->viewport);
 
 			ImNodes::DestroyContext();
@@ -2652,10 +2653,6 @@ static PyObject*
 stop_dearpygui(PyObject* self, PyObject* args, PyObject* kwargs)
 {
 	StopRendering();
-	mvPySafeLockGuard lk(GContext->mutex);
-	auto viewport = GContext->viewport;
-	if (viewport)
-		viewport->running = false;
 	return GetPyNone();
 }
 
