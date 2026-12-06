@@ -53,7 +53,6 @@ mvCleanupViewport(mvViewport& viewport)
     auto viewportData = (mvViewportData*)viewport.platformSpecifics;
 
     // Cleanup
-    ImGui_ImplMetal_Shutdown();
     ImGui_ImplGlfw_Shutdown();
 
     glfwDestroyWindow(viewportData->handle);
@@ -166,8 +165,6 @@ mvRenderFrame()
 
     mvGraphics& graphics = GContext->graphics;
     auto graphicsData = (mvGraphics_Metal*)graphics.backendSpecifics;
-
-    viewport->running = !glfwWindowShouldClose(viewportData->handle);
 
     if(viewport->posDirty)
     {

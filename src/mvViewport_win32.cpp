@@ -126,14 +126,10 @@ mvPrerender(mvViewport& viewport)
 	{
 		if (viewportData->msg.message == WM_QUIT)
 		{
-			viewport.running = false;
 			return false;
 		}
-		else
-		{
-			::TranslateMessage(&viewportData->msg);
-			::DispatchMessage(&viewportData->msg);
-		}
+		::TranslateMessage(&viewportData->msg);
+		::DispatchMessage(&viewportData->msg);
 	}
 
 	StartNewFrame();
