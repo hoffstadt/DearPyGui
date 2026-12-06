@@ -2625,6 +2625,8 @@ destroy_context(PyObject* self, PyObject* args, PyObject* kwargs)
 			mvToolManager::Reset();
 			ClearItemRegistry(*GContext->itemRegistry);
 
+			mvCleanupViewport(*GContext->viewport);
+
 			ImNodes::DestroyContext();
 			ImPlot::DestroyContext();
 			ImGui::DestroyContext();
@@ -2634,9 +2636,7 @@ destroy_context(PyObject* self, PyObject* args, PyObject* kwargs)
 			X(All)
 			#undef X
 
-			if (GContext->viewport)
-				delete GContext->viewport;
-
+			delete GContext->viewport;
 			delete GContext->itemRegistry;
 			delete GContext->callbackRegistry;
 			context_to_delete = GContext;

@@ -454,6 +454,9 @@ mvCleanupViewport(mvViewport& viewport)
 	ImGui_ImplWin32_Shutdown();
 	::DestroyWindow(viewportData->handle);
 	::UnregisterClass(viewportData->wc.lpszClassName, viewportData->wc.hInstance);
+
+    delete viewportData;
+    viewport.platformSpecifics = nullptr;
 }
 
 void
