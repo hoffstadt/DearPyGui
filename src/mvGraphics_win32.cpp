@@ -120,9 +120,9 @@ setup_graphics(mvViewport& viewport)
 	graphicsData->swapChain->GetBuffer(0, IID_PPV_ARGS(&graphicsData->backBuffer));
 	graphicsData->device->CreateRenderTargetView(graphicsData->backBuffer, nullptr, &graphicsData->target);
 
-	graphics.ok = true;
-
 	ImGui_ImplDX11_Init(graphicsData->device, graphicsData->deviceContext);
+
+	graphics.ok = true;
 
 	return graphics;
 }
@@ -130,6 +130,12 @@ setup_graphics(mvViewport& viewport)
 void
 cleanup_graphics(mvGraphics& graphics)
 {
+    // Just in case we've been called without a prior show_viewport call
+    if (!graphics.ok)
+		return;
+
+	graphics.ok = false;
+
 	mvGraphics_D3D11* graphicsData = (mvGraphics_D3D11*)graphics.backendSpecifics;
 
 	ImGui_ImplDX11_Shutdown();
