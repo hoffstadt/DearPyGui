@@ -30,6 +30,8 @@ setup_graphics(mvViewport &viewport)
 
     graphicsData->renderPassDescriptor = [MTLRenderPassDescriptor new];
 
+    graphics.ok = true;
+
     return graphics;
 }
 
@@ -42,7 +44,18 @@ resize_swapchain(mvGraphics &graphics, int width, int height)
 void
 cleanup_graphics(mvGraphics &graphics)
 {
+    // Just in case we've been called without a prior show_viewport call
+    if (!graphics.ok)
+        return;
 
+    graphics.ok = false;
+
+    ImGui_ImplMetal_Shutdown();
+
+    // TODO: delete renderPassDescriptor and whatever else we need to release
+
+    delete graphics.backendSpecifics;
+    graphics.backendSpecifics = nullptr;
 }
 
 void

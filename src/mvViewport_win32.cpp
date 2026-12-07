@@ -126,14 +126,10 @@ mvPrerender(mvViewport& viewport)
 	{
 		if (viewportData->msg.message == WM_QUIT)
 		{
-			viewport.running = false;
 			return false;
 		}
-		else
-		{
-			::TranslateMessage(&viewportData->msg);
-			::DispatchMessage(&viewportData->msg);
-		}
+		::TranslateMessage(&viewportData->msg);
+		::DispatchMessage(&viewportData->msg);
 	}
 
 	StartNewFrame();
@@ -451,9 +447,19 @@ void
 mvCleanupViewport(mvViewport& viewport)
 {
 	mvViewportData* viewportData = (mvViewportData*)viewport.platformSpecifics;
-	ImGui_ImplWin32_Shutdown();
-	::DestroyWindow(viewportData->handle);
-	::UnregisterClass(viewportData->wc.lpszClassName, viewportData->wc.hInstance);
+	if (!viewportData)
+		return;
+
+	// Checking if mvShowViewport has been called.
+	if (viewport.shown)
+	{
+		ImGui_ImplWin32_Shutdown();
+		::DestroyWindow(viewportData->handle);
+		::UnregisterClass(viewportData->wc.lpszClassName, viewportData->wc.hInstance);
+	}
+
+	delete viewportData;
+	viewport.platformSpecifics = nullptr;
 }
 
 void

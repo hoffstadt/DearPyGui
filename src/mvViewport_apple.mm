@@ -51,13 +51,17 @@ glfw_error_callback(int error, const char *description)
 mvCleanupViewport(mvViewport& viewport)
 {
     auto viewportData = (mvViewportData*)viewport.platformSpecifics;
+    if (!viewportData)
+        return;
 
     // Cleanup
-    ImGui_ImplMetal_Shutdown();
-    ImGui_ImplGlfw_Shutdown();
+    if (viewport.shown)
+    {
+        ImGui_ImplGlfw_Shutdown();
 
-    glfwDestroyWindow(viewportData->handle);
-    glfwTerminate();
+        glfwDestroyWindow(viewportData->handle);
+        glfwTerminate();
+    }
 
     delete viewportData;
     viewport.platformSpecifics = nullptr;
@@ -166,8 +170,6 @@ mvRenderFrame()
 
     mvGraphics& graphics = GContext->graphics;
     auto graphicsData = (mvGraphics_Metal*)graphics.backendSpecifics;
-
-    viewport->running = !glfwWindowShouldClose(viewportData->handle);
 
     if(viewport->posDirty)
     {
