@@ -51,12 +51,17 @@ glfw_error_callback(int error, const char *description)
 mvCleanupViewport(mvViewport& viewport)
 {
     auto viewportData = (mvViewportData*)viewport.platformSpecifics;
+    if (!viewportData)
+        return;
 
     // Cleanup
-    ImGui_ImplGlfw_Shutdown();
+    if (viewport.shown)
+    {
+        ImGui_ImplGlfw_Shutdown();
 
-    glfwDestroyWindow(viewportData->handle);
-    glfwTerminate();
+        glfwDestroyWindow(viewportData->handle);
+        glfwTerminate();
+    }
 
     delete viewportData;
     viewport.platformSpecifics = nullptr;

@@ -15,6 +15,9 @@ setup_graphics(mvViewport& viewport)
     auto viewportData = (mvViewportData*)viewport.platformSpecifics;
     const char* glsl_version = "#version 130";
     ImGui_ImplOpenGL3_Init(glsl_version);
+
+    graphics.ok = true;
+
     return graphics;
 }
 
@@ -27,6 +30,12 @@ resize_swapchain(mvGraphics& graphics, int width, int height)
 void
 cleanup_graphics(mvGraphics& graphics)
 {
+    // Just in case we've been called without a prior show_viewport call
+    if (!graphics.ok)
+        return;
+
+    graphics.ok = false;
+
     ImGui_ImplOpenGL3_Shutdown();
 }
 

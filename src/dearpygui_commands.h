@@ -2625,8 +2625,11 @@ destroy_context(PyObject* self, PyObject* args, PyObject* kwargs)
 			mvToolManager::Reset();
 			ClearItemRegistry(*GContext->itemRegistry);
 
-			cleanup_graphics(GContext->graphics);
-			mvCleanupViewport(*GContext->viewport);
+			if (GContext->viewport)
+			{
+				cleanup_graphics(GContext->graphics);
+				mvCleanupViewport(*GContext->viewport);
+			}
 
 			ImNodes::DestroyContext();
 			ImPlot::DestroyContext();
