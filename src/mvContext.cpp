@@ -375,73 +375,45 @@ InsertConstants_mvContext(std::vector<std::pair<std::string, long>>& constants)
     constants.emplace_back("mvKey_Comma", ImGuiKey_Comma); // -> it seems to be the old mvKey_Separator
     constants.emplace_back("mvKey_Minus", ImGuiKey_Minus);
     constants.emplace_back("mvKey_Menu", ImGuiKey_Menu);
+    constants.emplace_back("mvKey_Prior", ImGuiKey_PageUp);
+    constants.emplace_back("mvKey_Next", ImGuiKey_PageDown);
+    constants.emplace_back("mvKey_Colon", ImGuiKey_Semicolon);
+    constants.emplace_back("mvKey_Plus", ImGuiKey_Equal);
+    constants.emplace_back("mvKey_Tilde", ImGuiKey_GraveAccent);
+    constants.emplace_back("mvKey_Quote", ImGuiKey_Apostrophe);
+    constants.emplace_back("mvKey_LWin", ImGuiKey_LeftSuper);
+    constants.emplace_back("mvKey_RWin", ImGuiKey_RightSuper);
+    constants.emplace_back("mvKey_Apps", ImGuiKey_Menu);
+
     constants.emplace_back("mvKey_ModSuper", ImGuiMod_Super); // Cmd/Super/Windows
     constants.emplace_back("mvKey_ModShift", ImGuiMod_Shift);
     constants.emplace_back("mvKey_ModAlt", ImGuiMod_Alt);
     constants.emplace_back("mvKey_ModCtrl", ImGuiMod_Ctrl);
-    #if defined (_WIN32)
-        constants.emplace_back("mvKey_Clear", 0x0C);
-        constants.emplace_back("mvKey_Prior", 0x21);
-        constants.emplace_back("mvKey_Next", 0x22);
-        constants.emplace_back("mvKey_Select", 0x29);
-        constants.emplace_back("mvKey_Execute", 0x2B);
-        constants.emplace_back("mvKey_LWin", 0x5B);
-        constants.emplace_back("mvKey_RWin", 0x5C);
-        constants.emplace_back("mvKey_Apps", 0x5D);
-        constants.emplace_back("mvKey_Sleep", 0x5F);
-        constants.emplace_back("mvKey_Help", 0x2F);
-        constants.emplace_back("mvKey_Browser_Refresh", 0xA8);
-        constants.emplace_back("mvKey_Browser_Stop", 0xA9);
-        constants.emplace_back("mvKey_Browser_Search", 0xAA);
-        constants.emplace_back("mvKey_Browser_Favorites", 0xAB);
-        constants.emplace_back("mvKey_Browser_Home", 0xAC);
-        constants.emplace_back("mvKey_Volume_Mute", 0xAD);
-        constants.emplace_back("mvKey_Volume_Down", 0xAE);
-        constants.emplace_back("mvKey_Volume_Up", 0xAF);
-        constants.emplace_back("mvKey_Media_Next_Track", 0xB0);
-        constants.emplace_back("mvKey_Media_Prev_Track", 0xB1);
-        constants.emplace_back("mvKey_Media_Stop", 0xB2);
-        constants.emplace_back("mvKey_Media_Play_Pause", 0xB3);
-        constants.emplace_back("mvKey_Launch_Mail", 0xB4);
-        constants.emplace_back("mvKey_Launch_Media_Select", 0xB5);
-        constants.emplace_back("mvKey_Launch_App1", 0xB6);
-        constants.emplace_back("mvKey_Launch_App2", 0xB7);
-        constants.emplace_back("mvKey_Colon", 0xBA);
-        constants.emplace_back("mvKey_Plus", 0xBB);
-        constants.emplace_back("mvKey_Tilde", 0xC0);
-        constants.emplace_back("mvKey_Quote", 0xDE);
-        constants.emplace_back("mvKey_F25", 0x88);
-    #else
-        constants.emplace_back("mvKey_Clear", 259);
-        constants.emplace_back("mvKey_Prior", 266);
-        constants.emplace_back("mvKey_Next", 267);
-        constants.emplace_back("mvKey_Select", -1);
-        constants.emplace_back("mvKey_Execute", -1);
-        constants.emplace_back("mvKey_LWin", 343);
-        constants.emplace_back("mvKey_RWin", 347);
-        constants.emplace_back("mvKey_Apps", -1);
-        constants.emplace_back("mvKey_Sleep", -1);
-        constants.emplace_back("mvKey_Help", -1);
-        constants.emplace_back("mvKey_Browser_Refresh", -1);
-        constants.emplace_back("mvKey_Browser_Stop", -1);
-        constants.emplace_back("mvKey_Browser_Search", -1);
-        constants.emplace_back("mvKey_Browser_Favorites", -1);
-        constants.emplace_back("mvKey_Browser_Home", -1);
-        constants.emplace_back("mvKey_Volume_Mute", -1);
-        constants.emplace_back("mvKey_Volume_Down", -1);
-        constants.emplace_back("mvKey_Volume_Up", -1);
-        constants.emplace_back("mvKey_Media_Next_Track", -1);
-        constants.emplace_back("mvKey_Media_Prev_Track", -1);
-        constants.emplace_back("mvKey_Media_Stop", -1);
-        constants.emplace_back("mvKey_Media_Play_Pause", -1);
-        constants.emplace_back("mvKey_Launch_Mail", -1);
-        constants.emplace_back("mvKey_Launch_Media_Select", -1);
-        constants.emplace_back("mvKey_Launch_App1", -1);
-        constants.emplace_back("mvKey_Launch_App2", -1);
-        constants.emplace_back("mvKey_Colon", 59);
-        constants.emplace_back("mvKey_Plus", 61);
-        constants.emplace_back("mvKey_Tilde", 96);
-        constants.emplace_back("mvKey_Quote", 39);
-        constants.emplace_back("mvKey_F25", 314);
-    #endif
+
+    // We don't have mapping for these keys anymore.  Most of them used to be
+    // Win32 only.  When ImGui moved from raw backend codes (virtual key codes
+    // on Windows) to its own unified `ImGuiKey` enum, we lost ability to define
+    // keys not included into that enum.
+    constants.emplace_back("mvKey_Clear", ImGuiKey_None);
+    constants.emplace_back("mvKey_Select", ImGuiKey_None);
+    constants.emplace_back("mvKey_Execute", ImGuiKey_None);
+    constants.emplace_back("mvKey_Sleep", ImGuiKey_None);
+    constants.emplace_back("mvKey_Help", ImGuiKey_None);
+    constants.emplace_back("mvKey_Browser_Refresh", ImGuiKey_None);
+    constants.emplace_back("mvKey_Browser_Stop", ImGuiKey_None);
+    constants.emplace_back("mvKey_Browser_Search", ImGuiKey_None);
+    constants.emplace_back("mvKey_Browser_Favorites", ImGuiKey_None);
+    constants.emplace_back("mvKey_Browser_Home", ImGuiKey_None);
+    constants.emplace_back("mvKey_Volume_Mute", ImGuiKey_None);
+    constants.emplace_back("mvKey_Volume_Down", ImGuiKey_None);
+    constants.emplace_back("mvKey_Volume_Up", ImGuiKey_None);
+    constants.emplace_back("mvKey_Media_Next_Track", ImGuiKey_None);
+    constants.emplace_back("mvKey_Media_Prev_Track", ImGuiKey_None);
+    constants.emplace_back("mvKey_Media_Stop", ImGuiKey_None);
+    constants.emplace_back("mvKey_Media_Play_Pause", ImGuiKey_None);
+    constants.emplace_back("mvKey_Launch_Mail", ImGuiKey_None);
+    constants.emplace_back("mvKey_Launch_Media_Select", ImGuiKey_None);
+    constants.emplace_back("mvKey_Launch_App1", ImGuiKey_None);
+    constants.emplace_back("mvKey_Launch_App2", ImGuiKey_None);
+    constants.emplace_back("mvKey_F25", ImGuiKey_None);
 }
