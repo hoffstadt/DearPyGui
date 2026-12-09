@@ -5697,7 +5697,20 @@ DearPyGui::OnChildRemoved(mvAppItem* item, std::shared_ptr<mvAppItem> child)
 void
 DearPyGui::RestoreImGuiCursor(const ImVec2& prev_pos)
 {
+    // To whoever sees this thin wrapper and decides to remove it - don't do it just yet!
+    // If one day ImGui changes `DC.IsSetPos` to something less accessible, we might
+    // want to set our own flag on every `RestoreImGuiCursor` call, so that `FinishRestoringCursorPos`
+    // knows when to add a Dummy item.
     ImGui::SetCursorPos(prev_pos);
+}
+
+void
+DearPyGui::FinishRestoringCursorPos()
+{
+    ImGuiWindow* window = ImGui::GetCurrentWindowRead();
+    if (!window->DC.IsSetPos)
+        return;
+
     // Since ImGui 1.92.0, it is necessary to add an item, say a Dummy, if we do
     // a SetCursorPos at the end of a group or a window (see issue #5548 in Dear ImGui).
     // To prevent the Dummy from actually moving the cursor, we also zero out item spacing.

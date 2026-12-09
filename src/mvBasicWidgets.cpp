@@ -5126,7 +5126,7 @@ DearPyGui::draw_text(ImDrawList* drawlist, mvAppItem& item, mvTextConfig& config
 		item.info.focusNextFrame = false;
 	}
 
-	item.info.previousCursorPos = ImGui::GetCursorPos();
+	ImVec2 previousCursorPos = ImGui::GetCursorPos();
 	if (item.info.dirtyPos)
 		ImGui::SetCursorPos(item.state.pos);
 
@@ -5222,7 +5222,7 @@ DearPyGui::draw_text(ImDrawList* drawlist, mvAppItem& item, mvTextConfig& config
 	// postdraw
 	//-----------------------------------------------------------------------------
 	if (item.info.dirtyPos)
-		ImGui::SetCursorPos(item.info.previousCursorPos);
+		DearPyGui::RestoreImGuiCursor(previousCursorPos);
 
 	if (item.config.indent > 0.0f)
 		ImGui::Unindent(item.config.indent);
@@ -5880,6 +5880,7 @@ DearPyGui::draw_menubar(ImDrawList* drawlist, mvAppItem& item)
 		for (auto& item : item.childslots[1])
 			item->draw(drawlist, ImGui::GetCursorPosX(), ImGui::GetCursorPosY());
 
+		DearPyGui::FinishRestoringCursorPos();
 		ImGui::EndMenuBar();
 	}
 }
@@ -5893,6 +5894,7 @@ DearPyGui::draw_viewport_menubar(ImDrawList* drawlist, mvAppItem& item)
 		for (auto& item : item.childslots[1])
 			item->draw(drawlist, ImGui::GetCursorPosX(), ImGui::GetCursorPosY());
 
+		DearPyGui::FinishRestoringCursorPos();
 		ImGui::EndMainMenuBar();
 	}
 }
@@ -5958,6 +5960,7 @@ DearPyGui::draw_tooltip(ImDrawList* drawlist, mvAppItem& item)
 				for (auto& item : item.childslots[1])
 					item->draw(drawlist, ImGui::GetCursorPosX(), ImGui::GetCursorPosY());
 
+				DearPyGui::FinishRestoringCursorPos();
 				ImGui::EndTooltip();
 			} 
 			else 
