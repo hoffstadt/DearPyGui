@@ -365,6 +365,7 @@ void mvNodeEditor::draw(ImDrawList* drawlist, float x, float y)
         }
     }
 
+    DearPyGui::FinishRestoringCursorPos();
     ImGui::EndChild();
 
     if (handlerRegistry)
@@ -427,16 +428,6 @@ void mvNode::draw(ImDrawList* drawlist, float x, float y)
         ImGui::TextUnformatted(config.specifiedLabel.c_str());
         ImNodes::EndNodeTitleBar();
 
-        // Just in case there are no children items within the node: EndNodeTitleBar()
-        // above calls SetCursorPos, and it's invalid to call it like that without adding
-        // yet another item after it (see issue #5548 in Dear ImGui, and also RestoreImGuiCursor
-        // in mvAppItem.cpp).  Once this issue is fixed directly in ImNodes, we can
-        // remove the following three lines.
-        // TODO: recheck on the next update of ImNodes.
-        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 0));
-        ImGui::Dummy(ImVec2(0, 0));
-        ImGui::PopStyleVar();
-
         state.lastFrameUpdate = GContext->frame;
         state.leftclicked = ImGui::IsItemClicked();
         state.rightclicked = ImGui::IsItemClicked(1);
@@ -461,6 +452,13 @@ void mvNode::draw(ImDrawList* drawlist, float x, float y)
 
         }
 
+        // Just in case there are no child items within the node: EndNodeTitleBar()
+        // above calls SetCursorPos, and it's invalid to call it like that without adding
+        // yet another item after it (see issue #5548 in Dear ImGui, and also RestoreImGuiCursor
+        // in mvAppItem.cpp). EndNode() calls EndGroup, which won't like it.
+        // Once this issue is fixed directly in ImNodes, we can remove the FinishRestoringCursorPos call.
+        // TODO: recheck on the next update of ImNodes.
+        DearPyGui::FinishRestoringCursorPos();
         ImNodes::EndNode();
     }
 
@@ -584,10 +582,12 @@ void mvNodeAttribute::draw(ImDrawList* drawlist, float x, float y)
             item->draw(drawlist, x, y);
 
             if (item->info.dirtyPos)
-                ImGui::SetCursorPos(oldCursorPos);
+                DearPyGui::RestoreImGuiCursor(oldCursorPos);
 
             UpdateAppItemState(item->state);
         }
+
+        DearPyGui::FinishRestoringCursorPos();
 
         if (_attrType == mvNodeAttribute::AttributeType::mvAttr_Static)
             ImNodes::EndStaticAttribute();
