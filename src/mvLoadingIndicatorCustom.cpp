@@ -8,7 +8,8 @@
 // Sligthly modified to provide default behaviour with default args
 void LoadingIndicatorCircle(const char* label, float indicatorRadiusFactor,
     const ImVec4* pOptionalMainColor, const ImVec4* pOptionalBackdropColor,
-    int circle_count, const float speed) {
+    int circle_count, const float speed,
+    float paddingY, float offsetY, float textBaselineY) {
     ImGuiWindow* window = ImGui::GetCurrentWindow();
     if (window->SkipItems) {
         return;
@@ -26,12 +27,12 @@ void LoadingIndicatorCircle(const char* label, float indicatorRadiusFactor,
     const float lineHeight = ImGui::GetTextLineHeight(); // or GetTextLineHeight() or GetTextLineHeightWithSpacing() ?
     float indicatorRadiusPixels = indicatorRadiusFactor * lineHeight * 0.5f;
 
-    const ImVec2 pos(window->DC.CursorPos.x, window->DC.CursorPos.y + window->DC.CurrLineTextBaseOffset);
+    const ImVec2 pos(window->DC.CursorPos.x, window->DC.CursorPos.y + offsetY);
     const float circle_radius = indicatorRadiusPixels / 8.f;
     indicatorRadiusPixels -= 2.0f * circle_radius;
     const ImRect bb(pos, ImVec2(pos.x + indicatorRadiusPixels * 2.f + 4.f * circle_radius,
-        pos.y + indicatorRadiusPixels * 2.f + 4.f * circle_radius));
-    ImGui::ItemSize(bb, 0.0f);
+        pos.y + indicatorRadiusPixels * 2.f + 4.f * circle_radius + 2.f * paddingY));
+    ImGui::ItemSize(bb, textBaselineY);
     if (!ImGui::ItemAdd(bb, id, nullptr, ImGuiItemFlags_NoNav)) {
         return;
     }
@@ -51,7 +52,7 @@ void LoadingIndicatorCircle(const char* label, float indicatorRadiusFactor,
         int num_segments = (int)(base_num_segments * grown_circle_radius);
         if (num_segments < 4) num_segments = 4;
         window->DrawList->AddCircleFilled(ImVec2(pos.x + 2.f * circle_radius + indicatorRadiusPixels * (1.0f + sinx),
-            pos.y + 2.f * circle_radius + indicatorRadiusPixels * (1.0f + cosx)),
+            pos.y + 2.f * circle_radius + indicatorRadiusPixels * (1.0f + cosx) + paddingY),
             grown_circle_radius,
             ImGui::GetColorU32(color), num_segments);
     }
@@ -128,10 +129,10 @@ void LoadingIndicatorRing(const char* label, float size, float thickness, float 
 
     float radius = size * 0.5f;
 
-    const ImVec2 pos(window->DC.CursorPos.x, window->DC.CursorPos.y + window->DC.CurrLineTextBaseOffset);
-    const ImRect bb(pos, ImVec2(pos.x + size, pos.y + size));
+    const ImVec2 pos(window->DC.CursorPos.x, window->DC.CursorPos.y);
+    const ImRect bb(pos, ImVec2(pos.x + size, pos.y + size + 2*style.FramePadding.y));
 
-    ImGui::ItemSize(bb, 0.0f);
+    ImGui::ItemSize(bb);
     if (!ImGui::ItemAdd(bb, id, nullptr, ImGuiItemFlags_NoNav))
         return;
 
@@ -152,7 +153,7 @@ void LoadingIndicatorRing(const char* label, float size, float thickness, float 
     const float a_min = IM_PI * 2.0f * start / (float)num_segments;
     const float a_max = IM_PI * 2.0f * ((float)num_segments - 2) / (float)num_segments;
 
-    const ImVec2 centre = ImVec2(pos.x + radius, pos.y + radius);
+    const ImVec2 centre = ImVec2(pos.x + radius, pos.y + radius + style.FramePadding.y);
 
     radius -= thickness * 0.5f;
 
