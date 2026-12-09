@@ -5,6 +5,7 @@
 #include "mvThemes.h"
 #include "mvContainers.h"
 #include "mvItemHandlers.h"
+#include <imgui_internal.h>
 
 void mvLoadingIndicator::draw(ImDrawList* drawlist, float x, float y)
 {
@@ -58,16 +59,20 @@ void mvLoadingIndicator::draw(ImDrawList* drawlist, float x, float y)
         switch (_style)
         {
         case Style_OldDottedCircle:
-            LoadingIndicatorCircle(config.specifiedLabel.c_str(), _radius, _mainColor, _optionalColor, _circleCount, _speed);
+            {
+                ImGuiWindow* window = ImGui::GetCurrentWindowRead();
+                LoadingIndicatorCircle(config.specifiedLabel.c_str(), _radius, _mainColor, _optionalColor, _circleCount, _speed, 0.f, window->DC.CurrLineTextBaseOffset, 0.f);
+            }
             break;
         case Style_OldRing:
             LoadingIndicatorCircle2(config.specifiedLabel.c_str(), _radius, _thickness, _mainColor);
             break;
         case Style_DottedCircle:
-            // This is to align the indicator body to text rather than to framed rect
-            // (can be useful with radius=1).
-		    ImGui::AlignTextToFramePadding();
-            LoadingIndicatorCircle(config.specifiedLabel.c_str(), _radius, _mainColor, _optionalColor, _circleCount, _speed);
+            {
+                const ImGuiContext& g = *GImGui;
+                const ImGuiStyle& style = g.Style;
+                LoadingIndicatorCircle(config.specifiedLabel.c_str(), _radius, _mainColor, _optionalColor, _circleCount, _speed, style.FramePadding.y, 0.f, -1.f);
+            }
             break;
         case Style_Ring:
             {
@@ -75,9 +80,6 @@ void mvLoadingIndicator::draw(ImDrawList* drawlist, float x, float y)
                 // `thickness=1` corresponds to line thickness being 1/4 of the ring radius,
                 // i.e. 1/8 of the diameter (pixSize).
                 const float pixThickness = (_thickness > 0? _thickness : 1.f) * pixSize * 0.125f;
-                // This is to align the indicator body to text rather than to framed rect
-                // (can be useful with radius=1).
-                ImGui::AlignTextToFramePadding();
                 LoadingIndicatorRing(config.specifiedLabel.c_str(), pixSize, pixThickness, _speed, _mainColor);
             }
             break;
