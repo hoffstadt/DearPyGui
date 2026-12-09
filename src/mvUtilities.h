@@ -35,7 +35,3 @@ void  UpdateTexture(ImTextureID texture, u32 width, u32 height, std::vector<f32>
 // raw textures
 ImTextureID LoadTextureFromArrayRaw(u32 width, u32 height, f32* data, i32 components);
 void  UpdateRawTexture(ImTextureID texture, u32 width, u32 height, f32* data, i32 components);
-
-// framebuffer output
-void OutputFrameBuffer(const char* filepath);
-void OutputFrameBufferArray(PymvBuffer* out);

@@ -10,7 +10,6 @@
 #include "stb_image.h"
 #include "stb_image_write.h"
 #include "mvProfiler.h"
-#include "mvUtilities.h"
 #include <string.h>
 
 #ifndef _WIN32
@@ -2450,12 +2449,25 @@ output_frame_buffer(PyObject* self, PyObject* args, PyObject* kwargs)
 		PymvBuffer* newbufferview = PyObject_New(PymvBuffer, &PymvBufferType);
 		newbuffer = PyObject_Init((PyObject*)newbufferview, &PymvBufferType);
 
-		// Making an owned ref while we're still holding GIL (can't do this within mvSubmitTask).
+		// Making an owned ref while we're still holding GIL (can't do this within mvSubmitFrameBufTask).
 		auto stored_callback = std::make_shared<mvPyObject>(callback, true);
-		// We need to schedule this into the rendering thread because OutputFrameBufferArray
+		// We need to schedule this into the rendering thread because frame capture
 		// accesses the rendering API, which might well have thread-local things in the context.
-		mvSubmitTask([stored_callback, newbuffer, newbufferview]() {
-			OutputFrameBufferArray(newbufferview);
+		mvSubmitFrameBufTask([stored_callback, newbuffer, newbufferview](const mvFrameBitmap& bmp) {
+			newbufferview->arr.length = bmp.width * bmp.height * 4;
+			newbufferview->arr.width = bmp.width;
+			newbufferview->arr.height = bmp.height;
+			f32* tdata = new f32[newbufferview->arr.length];
+			const uint8_t* src_row = bmp.data;
+			f32* dest = tdata;
+			for (int row = 0; row < bmp.height; ++row)
+			{
+				const uint8_t* src = src_row;
+				for (int col = 0; col < bmp.width * 4; ++col, ++src, ++dest)
+					*dest = *src / 255.0f;
+				src_row += bmp.stride;
+			}
+			newbufferview->arr.data = tdata;
 			mvAddOwnerlessCallback(
 				stored_callback, std::make_shared<mvPyObject>(nullptr),
 				0, "",
@@ -2484,8 +2496,8 @@ output_frame_buffer(PyObject* self, PyObject* args, PyObject* kwargs)
 	if (str_ends_with(file, ".png"))
 	{
         std::string fileStored = file;
-        mvSubmitTask([fileStored](){
-            OutputFrameBuffer(fileStored.c_str());
+        mvSubmitFrameBufTask([fileStored](const mvFrameBitmap& bmp){
+            stbi_write_png(fileStored.c_str(), bmp.width, bmp.height, 4, bmp.data, bmp.stride);
         });
 
 	}

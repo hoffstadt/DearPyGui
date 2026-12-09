@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <mutex>
 #include <vector>
 #include <unordered_map>
@@ -208,6 +209,14 @@ struct mvCallbackJob
     std::shared_ptr<mvPyObject> ownerless_callback = nullptr;
 };
 
+struct mvFrameBitmap
+{
+    const uint8_t* data;   // RGBA, top-to-bottom
+    int            width;
+    int            height;
+    int            stride; // bytes per row (>= width * 4)
+};
+
 struct mvCallbackRegistry
 {
     // TODO: ideally, it should be configurable (e.g. via configure_app)
@@ -219,6 +228,7 @@ struct mvCallbackRegistry
     // whereas `tasks` can be run mid-frame either before or after Render().
     mvQueue<mvFunctionWrapper> earlyTasks;
 	mvQueue<mvFunctionWrapper> calls;
+	mvQueue<std::function<void(const mvFrameBitmap&)>> frameBufTasks;
 	std::atomic<b8>            running = false;
 	std::atomic<i32>           callCount = 0;
 
@@ -236,6 +246,11 @@ struct mvCallbackRegistry
 void mvFrameCallback(i32 frame);
 // Runs either `tasks` or `earlyTasks` from mvCallbackRegistry, depending on the `early` flag.
 void mvRunTasks(bool early = false);
+// Submit a task that needs access to the rendered frame buffer.
+// The task will be called from the platform present() function with a valid mvFrameBitmap.
+void mvSubmitFrameBufTask(std::function<void(const mvFrameBitmap&)> f);
+// Drain all pending frame tasks. Called by platform present() after capturing the frame.
+void mvRunFrameBufTasks(const mvFrameBitmap& bmp);
 // All PyObject references here are borrowed references - caller must release them after this call
 void mvRunCallback(PyObject* callback, PyObject* user_data, mvUUID sender = 0, const std::string& sender_alias = "", PyObject* app_data = nullptr);
 // This version checks if owner is still alive (by obtaining shared_ptr), and if it is,

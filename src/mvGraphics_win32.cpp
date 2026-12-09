@@ -1,6 +1,7 @@
 #include "mvGraphics.h"
 
 #include "mvWindowsSpecifics.h"
+#include "mvCallbackRegistry.h"
 
 static std::vector <IDXGIAdapter*>
 EnumerateAdapters()
@@ -194,6 +195,36 @@ resize_swapchain(mvGraphics& graphics, int width, int height)
 	graphicsData->device->CreateRenderTargetView(graphicsData->backBuffer, nullptr, &graphicsData->target);
 }
 
+static void
+capture_frame_buffer(mvGraphics_D3D11* graphicsData)
+{
+	D3D11_TEXTURE2D_DESC description;
+	graphicsData->backBuffer->GetDesc(&description);
+	description.BindFlags = 0;
+	description.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+	description.Usage = D3D11_USAGE_STAGING;
+
+	ID3D11Texture2D* stagingBuffer = nullptr;
+	graphicsData->device->CreateTexture2D(&description, nullptr, &stagingBuffer);
+	if (stagingBuffer)
+	{
+		graphicsData->deviceContext->CopyResource(stagingBuffer, graphicsData->backBuffer);
+		D3D11_MAPPED_SUBRESOURCE resource;
+		HRESULT hr = graphicsData->deviceContext->Map(stagingBuffer, 0, D3D11_MAP_READ, 0, &resource);
+		if (SUCCEEDED(hr))
+		{
+			mvFrameBitmap bmp;
+			bmp.data = (const uint8_t*)resource.pData;
+			bmp.width = (int)description.Width;
+			bmp.height = (int)description.Height;
+			bmp.stride = (int)resource.RowPitch;
+			mvRunFrameBufTasks(bmp);
+			graphicsData->deviceContext->Unmap(stagingBuffer, 0);
+		}
+		stagingBuffer->Release();
+	}
+}
+
 void
 present(mvGraphics& graphics, mvColor& clearColor, bool vsync)
 {
@@ -206,6 +237,12 @@ present(mvGraphics& graphics, mvColor& clearColor, bool vsync)
 	graphicsData->deviceContext->OMSetRenderTargets(1, &graphicsData->target, nullptr);
 	graphicsData->deviceContext->ClearRenderTargetView(graphicsData->target, clearColor);
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+
+	// Frame capture for output_frame_buffer
+	if (!GContext->callbackRegistry->frameBufTasks.empty())
+	{
+		capture_frame_buffer(graphicsData);
+	}
 
 	static UINT presentFlags = 0;
 	if (graphicsData->swapChain->Present(vsync ? 1 : 0, presentFlags) == DXGI_STATUS_OCCLUDED)
