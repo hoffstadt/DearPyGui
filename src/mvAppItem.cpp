@@ -3385,7 +3385,7 @@ DearPyGui::GetEntityParser(mvAppItemType type)
     case mvAppItemType::mvSyncedTables:                    
     {
         AddCommonArgs(args, (CommonParserArgs)(
-            MV_PARSER_ARG_ID |
+            MV_PARSER_ARG_TAG |
             MV_PARSER_ARG_PARENT |
             MV_PARSER_ARG_BEFORE |
             MV_PARSER_ARG_FILTER |
@@ -5136,7 +5136,7 @@ DearPyGui::GetEntityParser(mvAppItemType type)
     case mvAppItemType::mvScrollHandler:               
     {
         AddCommonArgs(args, (CommonParserArgs)(
-            MV_PARSER_ARG_ID |
+            MV_PARSER_ARG_TAG |
             MV_PARSER_ARG_SHOW |
             MV_PARSER_ARG_PARENT |
             MV_PARSER_ARG_CALLBACK)
