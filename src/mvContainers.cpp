@@ -699,6 +699,8 @@ DearPyGui::draw_menu(ImDrawList* drawlist, mvAppItem& item, mvMenuConfig& config
 
             }
 
+            DearPyGui::FinishRestoringCursorPos();
+
             ImGui::EndMenu();
         }
         else
@@ -991,6 +993,7 @@ DearPyGui::draw_child_window(ImDrawList* drawlist, mvAppItem& item, mvChildWindo
 
         UpdateAppItemScrollInfo(item.state);
 
+        DearPyGui::FinishRestoringCursorPos();
         ImGui::EndChild();
     }
 
@@ -1103,6 +1106,7 @@ DearPyGui::draw_group(ImDrawList* drawlist, mvAppItem& item, mvGroupConfig& conf
         if (item.config.width != 0)
             ImGui::PopItemWidth();
 
+        DearPyGui::FinishRestoringCursorPos();
         ImGui::EndGroup();
 
         if (!item.config.enabled)
@@ -1174,6 +1178,10 @@ DearPyGui::draw_drag_payload(ImDrawList* drawlist, mvAppItem& item, mvDragPayloa
             for (auto& child : childset)
                 child->draw(drawlist, ImGui::GetCursorPosX(), ImGui::GetCursorPosY());
         }
+
+        // Using an abs-pos item within a drag payload would be stupid, but we want
+        // to be on the safe side of things.
+        DearPyGui::FinishRestoringCursorPos();
 
         ImGui::EndDragDropSource();
     }
@@ -1263,6 +1271,9 @@ DearPyGui::draw_tree_node(ImDrawList* drawlist, mvAppItem& item, mvTreeNodeConfi
                 child->draw(drawlist, ImGui::GetCursorPosX(), ImGui::GetCursorPosY());
 
             ImGui::TreePop();
+
+            // Just in case the last visible child was an abs-pos widget.
+            DearPyGui::FinishRestoringCursorPos();
             ImGui::EndGroup();
         }
 
@@ -1324,6 +1335,9 @@ DearPyGui::draw_tab_bar(ImDrawList* drawlist, mvAppItem& item, mvTabBarConfig& c
         ImGui::EndTabBar();
     }
 
+    // The last visible child in the active tab might be an abs-pos widget, we'd better
+    // make sure the group doesn't suffer from SetCursorPos.
+    DearPyGui::FinishRestoringCursorPos();
     ImGui::EndGroup();
 
     *config.value = config.uiValue;
@@ -1694,6 +1708,8 @@ DearPyGui::draw_window(ImDrawList* drawlist, mvAppItem& item, mvWindowAppItemCon
     }
 
     item.state.pos = { ImGui::GetWindowPos().x , ImGui::GetWindowPos().y };
+
+    DearPyGui::FinishRestoringCursorPos();
 
     if (config.popup || config.modal)
         ImGui::EndPopup();

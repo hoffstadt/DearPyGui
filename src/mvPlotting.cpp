@@ -947,6 +947,7 @@ DearPyGui::draw_bar_series(ImDrawList* drawlist, mvAppItem& item, const mvBarSer
 					UpdateAppItemState(item->state);
 				}
 			}
+			DearPyGui::FinishRestoringCursorPos();
 			ImPlot::EndLegendPopup();
 		}
 	}
@@ -1018,6 +1019,7 @@ DearPyGui::draw_bar_group_series(ImDrawList* drawlist, mvAppItem& item, const mv
 					UpdateAppItemState(item->state);
 				}
 			}
+			DearPyGui::FinishRestoringCursorPos();
 			ImPlot::EndLegendPopup();
 		}
 	}
@@ -1083,6 +1085,7 @@ DearPyGui::draw_line_series(ImDrawList* drawlist, mvAppItem& item, const mvLineS
 					UpdateAppItemState(item->state);
 				}
 			}
+			DearPyGui::FinishRestoringCursorPos();
 			ImPlot::EndLegendPopup();
 		}
 	}
@@ -1148,6 +1151,7 @@ DearPyGui::draw_scatter_series(ImDrawList* drawlist, mvAppItem& item, const mvSc
 					UpdateAppItemState(item->state);
 				}
 			}
+			DearPyGui::FinishRestoringCursorPos();
 			ImPlot::EndLegendPopup();
 		}
 	}
@@ -1213,6 +1217,7 @@ DearPyGui::draw_stair_series(ImDrawList* drawlist, mvAppItem& item, const mvStai
 					UpdateAppItemState(item->state);
 				}
 			}
+			DearPyGui::FinishRestoringCursorPos();
 			ImPlot::EndLegendPopup();
 		}
 	}
@@ -1278,6 +1283,7 @@ DearPyGui::draw_stem_series(ImDrawList* drawlist, mvAppItem& item, const mvStemS
 					UpdateAppItemState(item->state);
 				}
 			}
+			DearPyGui::FinishRestoringCursorPos();
 			ImPlot::EndLegendPopup();
 		}
 	}
@@ -1346,6 +1352,7 @@ DearPyGui::draw_shade_series(ImDrawList* drawlist, mvAppItem& item, const mvShad
 					UpdateAppItemState(item->state);
 				}
 			}
+			DearPyGui::FinishRestoringCursorPos();
 			ImPlot::EndLegendPopup();
 		}
 	}
@@ -1409,6 +1416,7 @@ DearPyGui::draw_inf_lines_series(ImDrawList* drawlist, mvAppItem& item, const mv
 					UpdateAppItemState(item->state);
 				}
 			}
+			DearPyGui::FinishRestoringCursorPos();
 			ImPlot::EndLegendPopup();
 		}
 	}
@@ -1475,6 +1483,7 @@ DearPyGui::draw_2dhistogram_series(ImDrawList* drawlist, mvAppItem& item, const 
 					UpdateAppItemState(item->state);
 				}
 			}
+			DearPyGui::FinishRestoringCursorPos();
 			ImPlot::EndLegendPopup();
 		}
 	}
@@ -1544,6 +1553,7 @@ DearPyGui::draw_error_series(ImDrawList* drawlist, mvAppItem& item, const mvErro
 					UpdateAppItemState(item->state);
 				}
 			}
+			DearPyGui::FinishRestoringCursorPos();
 			ImPlot::EndLegendPopup();
 		}
 	}
@@ -1609,6 +1619,7 @@ DearPyGui::draw_heat_series(ImDrawList* drawlist, mvAppItem& item, const mvHeatS
 					UpdateAppItemState(item->state);
 				}
 			}
+			DearPyGui::FinishRestoringCursorPos();
 			ImPlot::EndLegendPopup();
 		}
 	}
@@ -1679,6 +1690,7 @@ DearPyGui::draw_histogram_series(ImDrawList* drawlist, mvAppItem& item, const mv
 					UpdateAppItemState(item->state);
 				}
 			}
+			DearPyGui::FinishRestoringCursorPos();
 			ImPlot::EndLegendPopup();
 		}
 	}
@@ -1745,6 +1757,7 @@ DearPyGui::draw_digital_series(ImDrawList* drawlist, mvAppItem& item, const mvDi
 					UpdateAppItemState(item->state);
 				}
 			}
+			DearPyGui::FinishRestoringCursorPos();
 			ImPlot::EndLegendPopup();
 		}
 	}
@@ -1811,6 +1824,7 @@ DearPyGui::draw_pie_series(ImDrawList* drawlist, mvAppItem& item, const mvPieSer
 					UpdateAppItemState(item->state);
 				}
 			}
+			DearPyGui::FinishRestoringCursorPos();
 			ImPlot::EndLegendPopup();
 		}
 	}
@@ -1880,6 +1894,7 @@ DearPyGui::draw_label_series(ImDrawList* drawlist, mvAppItem& item, const mvLabe
 					UpdateAppItemState(item->state);
 				}
 			}
+			DearPyGui::FinishRestoringCursorPos();
 			ImPlot::EndLegendPopup();
 		}
 	}
@@ -1950,6 +1965,7 @@ DearPyGui::draw_image_series(ImDrawList* drawlist, mvAppItem& item, mvImageSerie
 							UpdateAppItemState(item->state);
 						}
 					}
+					DearPyGui::FinishRestoringCursorPos();
 					ImPlot::EndLegendPopup();
 				}
 			}
@@ -2022,6 +2038,7 @@ DearPyGui::draw_area_series(ImDrawList* drawlist, mvAppItem& item, const mvAreaS
 					UpdateAppItemState(item->state);
 				}
 			}
+			DearPyGui::FinishRestoringCursorPos();
 			ImPlot::EndLegendPopup();
 		}
 	}
@@ -2095,6 +2112,7 @@ DearPyGui::draw_candle_series(ImDrawList* drawlist, mvAppItem& item, const mvCan
 					UpdateAppItemState(item->state);
 				}
 			}
+			DearPyGui::FinishRestoringCursorPos();
 			ImPlot::EndLegendPopup();
 		}
 	}
@@ -2260,6 +2278,7 @@ DearPyGui::draw_custom_series(ImDrawList* drawlist, mvAppItem& item, mvCustomSer
 					UpdateAppItemState(item->state);
 				}
 			}
+			DearPyGui::FinishRestoringCursorPos();
 			ImPlot::EndLegendPopup();
 		}
 	}

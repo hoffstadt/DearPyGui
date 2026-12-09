@@ -85,6 +85,14 @@ namespace DearPyGui
     // This is purely a helper function that restores cursor position so that subsequent
     // items follow the normal item flow.  Use it in place of ImGui::SetCursorPos().
     void                                            RestoreImGuiCursor              (const ImVec2& prev_pos);
+    // To be used in containers that are sensitive to an `ImGui::SetCursorPos()` call
+    // not followed by an `ImGui::Dummy()`.  This typically happens when an absolutely
+    // positioned widget restores ImGui cursor to its original position, and then
+    // `ImGui::End()` or `ImGui::EndGroup()` (or all those functions calling them
+    // internally) spits an error message.
+    // If there's an "unclosed" `ImGui::SetCursorPos` call, `FinishRestoringCursorPos`
+    // will add a Dummy item.
+    void                                            FinishRestoringCursorPos        ();
 }
 
 struct mvAppItemInfo
@@ -101,9 +109,6 @@ struct mvAppItemInfo
     bool hiddenLastFrame          = false;
     bool enabledLastFrame         = false;
     bool disabledLastFrame        = false;
-
-    // previous frame cache
-    ImVec2 previousCursorPos = { 0.0f, 0.0f };
 
     // dirty flags
     bool dirty_size = true;

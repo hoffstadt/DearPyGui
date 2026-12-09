@@ -31,6 +31,7 @@ void mvFileDialog::drawPanel()
 	for (auto& item : childslots[1])
 		item->draw(ImGui::GetWindowDrawList(), ImGui::GetCursorPosX(), ImGui::GetCursorPosY());
 
+	DearPyGui::FinishRestoringCursorPos();
 }
 
 void mvFileDialog::draw(ImDrawList* drawlist, float x, float y)

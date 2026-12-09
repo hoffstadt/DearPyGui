@@ -216,8 +216,15 @@ void mvTable::draw(ImDrawList* drawlist, float x, float y)
 					break;
 
 				auto& columnItem = childslots[0][column_index];
-                if (!(columnItem->config.enabled && columnItem->config.show))
+				if (!(columnItem->config.enabled && columnItem->config.show))
 					continue;
+
+				// While it's unlikely that a cell is an abs-pos item, we just make sure
+				// every cell leaves cursor pos in a clean state to safely end any container
+				// (in this case, `TableEndCell`).  We can't do this right after `cell->draw`
+				// below because this would break tooltips for table cells, so we do this
+				// here and once again after the last cell in the row.
+				DearPyGui::FinishRestoringCursorPos();
 
 				ImGui::TableSetColumnIndex(column_index);
 
@@ -233,6 +240,8 @@ void mvTable::draw(ImDrawList* drawlist, float x, float y)
 				cleanup_local_theming(cell.get());
 				cleanup_local_theming(columnItem.get());
 			}
+
+			DearPyGui::FinishRestoringCursorPos();
 
 			if (row->font)
 				ImGui::PopFont();
@@ -282,6 +291,10 @@ void mvTable::draw(ImDrawList* drawlist, float x, float y)
 					bool with_label = !ImHasFlag(ImGui::TableGetColumnFlags(column), ImGuiTableColumnFlags_NoHeaderLabel);
 					ImGui::TableHeader(with_label ? column_name : "");
 
+					// We don't need to call `FinishRestoringCursorPos()` within this block
+					// because the only slot-2 children that a table can have are tooltips,
+					// and tooltips never leave a hanging `SetCursorPos` (they clean up pos
+					// after their children, and themselves don't use `pos` at all).
 					if (childslots[2][column])
 					{
 						// columns
