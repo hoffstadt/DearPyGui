@@ -2569,15 +2569,10 @@ def synced_tables(*, label: str =None, user_data: Any =None, use_internal_label:
 		before (Union[int, str], optional): This item will be displayed before the specified item in the parent.
 		show (bool, optional): Attempt to render widget.
 		filter_key (str, optional): Used by filter widget.
-		id (Union[int, str], optional): (deprecated) 
 	Yields:
 		Union[int, str]
 	"""
 	try:
-
-		if 'id' in kwargs.keys():
-			warnings.warn('id keyword renamed to tag', DeprecationWarning, 2)
-			tag=kwargs['id']
 		widget = internal_dpg.add_synced_tables(label=label, user_data=user_data, use_internal_label=use_internal_label, tag=tag, parent=parent, before=before, show=show, filter_key=filter_key, **kwargs)
 		internal_dpg.push_container_stack(widget)
 		yield widget
@@ -5682,14 +5677,9 @@ def add_item_scroll_handler(*, label: str =None, user_data: Any =None, use_inter
 		parent (Union[int, str], optional): Parent to add this item to. (runtime adding)
 		callback (Callable, optional): Registers a callback.
 		show (bool, optional): Attempt to render widget.
-		id (Union[int, str], optional): (deprecated) 
 	Returns:
 		Union[int, str]
 	"""
-
-	if 'id' in kwargs.keys():
-		warnings.warn('id keyword renamed to tag', DeprecationWarning, 2)
-		tag=kwargs['id']
 
 	return internal_dpg.add_item_scroll_handler(label=label, user_data=user_data, use_internal_label=use_internal_label, tag=tag, parent=parent, callback=callback, show=show, **kwargs)
 
@@ -7291,14 +7281,9 @@ def add_synced_tables(*, label: str =None, user_data: Any =None, use_internal_la
 		before (Union[int, str], optional): This item will be displayed before the specified item in the parent.
 		show (bool, optional): Attempt to render widget.
 		filter_key (str, optional): Used by filter widget.
-		id (Union[int, str], optional): (deprecated) 
 	Returns:
 		Union[int, str]
 	"""
-
-	if 'id' in kwargs.keys():
-		warnings.warn('id keyword renamed to tag', DeprecationWarning, 2)
-		tag=kwargs['id']
 
 	return internal_dpg.add_synced_tables(label=label, user_data=user_data, use_internal_label=use_internal_label, tag=tag, parent=parent, before=before, show=show, filter_key=filter_key, **kwargs)
 
