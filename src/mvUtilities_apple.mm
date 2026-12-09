@@ -23,17 +23,7 @@
 // from reaching 0.
 static std::vector<std::pair<id<MTLTexture>, id<MTLTexture>>> g_textures;
 
- void
-OutputFrameBufferArray(PymvBuffer* out)
-{
-    mvSubmitCallback([]() {mvThrowPythonError(mvErrorCode::mvNone, "`output_frame_buffer(...)` has not been implemented for this platform yet."); });
-}
 
- void
-OutputFrameBuffer(const char* filepath)
-{
-    mvSubmitCallback([](){mvThrowPythonError(mvErrorCode::mvNone, "`output_frame_buffer(...)` has not been implemented for this platform yet.");});
-}
 
  ImTextureID
 LoadTextureFromArray(unsigned width, unsigned height, float* data)

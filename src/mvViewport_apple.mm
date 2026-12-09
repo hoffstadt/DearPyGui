@@ -1,6 +1,7 @@
 #include "mvViewport.h"
 
 #include "mvAppleSpecifics.h"
+#include "mvCallbackRegistry.h"
 
 #include "mvFontManager.h"
 #include "mvToolManager.h"
@@ -270,8 +271,70 @@ mvRenderFrame()
         [renderEncoder popDebugGroup];
         [renderEncoder endEncoding];
 
+        // Stage 1: Schedule blit if frame tasks are pending
+        if (!GContext->callbackRegistry->frameBufTasks.empty())
+        {
+            // Lazy-create or resize staging texture
+            id<MTLTexture> drawTex = drawable.texture;
+            NSUInteger texW = drawTex.width;
+            NSUInteger texH = drawTex.height;
+            if (graphicsData->stagingTexture == nil ||
+                graphicsData->stagingTexture.width != texW ||
+                graphicsData->stagingTexture.height != texH)
+            {
+                MTLTextureDescriptor* stagingDesc = 
+                        [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm width:texW height:texH mipmapped:NO];
+                stagingDesc.storageMode = MTLStorageModeManaged;
+                stagingDesc.usage = MTLTextureUsageShaderRead;
+                graphicsData->stagingTexture = [graphicsData->device newTextureWithDescriptor:stagingDesc];
+            }
+
+            id<MTLBlitCommandEncoder> blitEncoder = [commandBuffer blitCommandEncoder];
+            [blitEncoder copyFromTexture:drawTex
+                             sourceSlice:0
+                             sourceLevel:0
+                            sourceOrigin:MTLOriginMake(0, 0, 0)
+                              sourceSize:MTLSizeMake(texW, texH, 1)
+                               toTexture:graphicsData->stagingTexture
+                        destinationSlice:0
+                        destinationLevel:0
+                       destinationOrigin:MTLOriginMake(0, 0, 0)];
+            [blitEncoder synchronizeResource:graphicsData->stagingTexture];
+            [blitEncoder endEncoding];
+            graphicsData->frameCapture = true;
+        }
+
         [commandBuffer presentDrawable:drawable];
         [commandBuffer commit];
+
+        // Stage 2: Read back pixels and drain frame tasks
+        if (graphicsData->frameCapture)
+        {
+            graphicsData->frameCapture = false;
+
+            [commandBuffer waitUntilCompleted];
+            NSUInteger texW = graphicsData->stagingTexture.width;
+            NSUInteger texH = graphicsData->stagingTexture.height;
+            NSUInteger rowBytes = texW * 4;
+            std::vector<uint8_t> buf(rowBytes * texH);
+            [graphicsData->stagingTexture getBytes:&buf[0]
+                                       bytesPerRow:rowBytes
+                                        fromRegion:MTLRegionMake2D(0, 0, texW, texH)
+                                       mipmapLevel:0];
+            // BGRA -> RGBA swap
+            uint8_t* red = &buf[0];
+            uint8_t* blue = &buf[2];
+            for (NSUInteger i = 0; i < texW * texH; ++i, red += 4, blue += 4)
+                std::swap(*red, *blue);
+
+            mvFrameBitmap bmp;
+            bmp.data = &buf[0];
+            bmp.width = (int)texW;
+            bmp.height = (int)texH;
+            bmp.stride = (int)rowBytes;
+
+            mvRunFrameBufTasks(bmp);
+        }
     }
 }
 

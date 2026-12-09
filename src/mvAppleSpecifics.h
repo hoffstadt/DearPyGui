@@ -19,4 +19,6 @@ struct mvGraphics_Metal
     MTLRenderPassDescriptor* renderPassDescriptor;
     id <MTLCommandQueue>     commandQueue;
     id <MTLDevice>           device;
+    id <MTLTexture>          stagingTexture = nil;
+    bool                     frameCapture = false;
 };

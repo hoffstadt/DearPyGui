@@ -18,6 +18,22 @@ void mvRunTasks(bool early /* = false */)
 	}
 }
 
+void mvSubmitFrameBufTask(std::function<void(const mvFrameBitmap&)> f)
+{
+	GContext->callbackRegistry->frameBufTasks.push(std::move(f));
+}
+
+void mvRunFrameBufTasks(const mvFrameBitmap& bmp)
+{
+	auto& tasks = GContext->callbackRegistry->frameBufTasks;
+	while (!tasks.empty())
+	{
+		std::function<void(const mvFrameBitmap&)> t;
+		tasks.wait_and_pop(t);
+		t(bmp);
+	}
+}
+
 void mvFrameCallback(i32 frame)
 {
 	auto callbackRegistry = GContext->callbackRegistry;   // for brevity
