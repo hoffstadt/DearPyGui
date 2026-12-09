@@ -2403,7 +2403,6 @@ def synced_tables(**kwargs):
 		before (Union[int, str], optional): This item will be displayed before the specified item in the parent.
 		show (bool, optional): Attempt to render widget.
 		filter_key (str, optional): Used by filter widget.
-		id (Union[int, str], optional): (deprecated)
 	Yields:
 		Union[int, str]
 	"""
@@ -5064,7 +5063,6 @@ def add_item_scroll_handler(**kwargs):
 		parent (Union[int, str], optional): Parent to add this item to. (runtime adding)
 		callback (Callable, optional): Registers a callback.
 		show (bool, optional): Attempt to render widget.
-		id (Union[int, str], optional): (deprecated)
 	Returns:
 		Union[int, str]
 	"""
@@ -6409,7 +6407,6 @@ def add_synced_tables(**kwargs):
 		before (Union[int, str], optional): This item will be displayed before the specified item in the parent.
 		show (bool, optional): Attempt to render widget.
 		filter_key (str, optional): Used by filter widget.
-		id (Union[int, str], optional): (deprecated)
 	Returns:
 		Union[int, str]
 	"""

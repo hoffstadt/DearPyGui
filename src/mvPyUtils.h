@@ -273,7 +273,11 @@ enum CommonParserArgs
     MV_PARSER_ARG_PAYLOAD_TYPE  = 1 << 14,
     MV_PARSER_ARG_TRACKED       = 1 << 15,
     MV_PARSER_ARG_FILTER        = 1 << 16,
-    MV_PARSER_ARG_SEARCH_DELAY  = 1 << 17
+    MV_PARSER_ARG_SEARCH_DELAY  = 1 << 17,
+    // Unlike `MV_PARSER_ARG_ID`, this one only adds the `tag` argument and does not
+    // handle `id` in any way (`MV_PARSER_ARG_ID` adds a deprecation warning for `id`).
+    // Use it on all new item types instead of `MV_PARSER_ARG_ID`.
+    MV_PARSER_ARG_TAG           = 1 << 18,
 };
 
 struct mvPythonDataElement
