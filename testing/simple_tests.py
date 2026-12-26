@@ -1,4 +1,5 @@
 import unittest
+from array import array
 import dearpygui.dearpygui as dpg
 
 
@@ -251,6 +252,50 @@ class TestItemDetails(unittest.TestCase):
         cfg = dpg.get_item_configuration(payload)
         self.assertTrue("drag_data" in cfg)
         self.assertTrue("drop_data" in cfg)
+
+    def tearDown(self):
+        dpg.stop_dearpygui()
+        dpg.destroy_context()
+
+
+class TestPlotSeriesBuffers(unittest.TestCase):
+    """Series data given as a buffer (array, numpy array...) must keep its precision."""
+
+    def setUp(self):
+        dpg.create_context()
+        with dpg.window():
+            with dpg.plot():
+                dpg.add_plot_axis(dpg.mvXAxis, scale=dpg.mvPlotScale_Time)
+                self.y_axis = dpg.add_plot_axis(dpg.mvYAxis)
+        dpg.setup_dearpygui()
+
+        # timestamps, one sample per second: float32 can't tell them apart
+        self.times = [1766707200.0 + i for i in range(600)]
+        self.values = [i / 7 for i in range(600)]
+
+    def test_double_buffer(self):
+        series = dpg.add_line_series(array("d", self.times), array("d", self.values), parent=self.y_axis)
+        self.assertEqual(dpg.get_value(series)[0:2], [self.times, self.values])
+
+    def test_int_buffer(self):
+        times = array("l", [int(t) for t in self.times])
+        series = dpg.add_line_series(times, array("i", range(600)), parent=self.y_axis)
+        self.assertEqual(dpg.get_value(series)[0:2], [self.times, list(range(600))])
+
+    def test_float_buffer(self):
+        values = array("f", self.values)
+        series = dpg.add_line_series(values, values, parent=self.y_axis)
+        self.assertEqual(dpg.get_value(series)[0:2], [list(values), list(values)])
+
+    def test_set_value(self):
+        series = dpg.add_line_series([], [], parent=self.y_axis)
+        dpg.set_value(series, [array("d", self.times), array("d", self.values)])
+        self.assertEqual(dpg.get_value(series)[0:2], [self.times, self.values])
+
+    def test_configure_item(self):
+        series = dpg.add_line_series([], [], parent=self.y_axis)
+        dpg.configure_item(series, x=array("d", self.times), y=array("d", self.values))
+        self.assertEqual(dpg.get_value(series)[0:2], [self.times, self.values])
 
     def tearDown(self):
         dpg.stop_dearpygui()
