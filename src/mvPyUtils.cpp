@@ -1007,85 +1007,42 @@ ToString(PyObject* value, const std::string& message)
 
 }
 
-static std::function<float(Py_buffer&, Py_ssize_t index)>
-BufferViewFunctionsFloat(Py_buffer& bufferView)
+template<typename T>
+static std::function<T(Py_buffer&, Py_ssize_t index)>
+BufferViewFunctions(Py_buffer& bufferView)
 {
     if (strcmp(bufferView.format, "f") == 0)
-        return [](Py_buffer& bufferView, Py_ssize_t index) {return *((float*)bufferView.buf + index); };
+        return [](Py_buffer& bufferView, Py_ssize_t index) {return (T)*((float*)bufferView.buf + index); };
 
     else if (strcmp(bufferView.format, "d") == 0)
-        return [](Py_buffer& bufferView, Py_ssize_t index) {return (float)*((double*)bufferView.buf + index); };
+        return [](Py_buffer& bufferView, Py_ssize_t index) {return (T)*((double*)bufferView.buf + index); };
 
     else if (strcmp(bufferView.format, "i") == 0)
-        return [](Py_buffer& bufferView, Py_ssize_t index) {return (float)*((int*)bufferView.buf + index); };
+        return [](Py_buffer& bufferView, Py_ssize_t index) {return (T)*((int*)bufferView.buf + index); };
 
     else if (strcmp(bufferView.format, "I") == 0)
-        return [](Py_buffer& bufferView, Py_ssize_t index) {return (float)*((unsigned int*)bufferView.buf + index); };
+        return [](Py_buffer& bufferView, Py_ssize_t index) {return (T)*((unsigned int*)bufferView.buf + index); };
 
     else if (strcmp(bufferView.format, "l") == 0)
-        return [](Py_buffer& bufferView, Py_ssize_t index) {return (float)*((long*)bufferView.buf + index); };
+        return [](Py_buffer& bufferView, Py_ssize_t index) {return (T)*((long*)bufferView.buf + index); };
 
     else if (strcmp(bufferView.format, "L") == 0)
-        return [](Py_buffer& bufferView, Py_ssize_t index) {return (float)*((long long*)bufferView.buf + index); };
+        return [](Py_buffer& bufferView, Py_ssize_t index) {return (T)*((long long*)bufferView.buf + index); };
 
     else if (strcmp(bufferView.format, "k") == 0)
-        return [](Py_buffer& bufferView, Py_ssize_t index) {return (float)*((unsigned long*)bufferView.buf + index); };
+        return [](Py_buffer& bufferView, Py_ssize_t index) {return (T)*((unsigned long*)bufferView.buf + index); };
 
     else if (strcmp(bufferView.format, "K") == 0)
-        return [](Py_buffer& bufferView, Py_ssize_t index) {return (float)*((unsigned long long*)bufferView.buf + index); };
+        return [](Py_buffer& bufferView, Py_ssize_t index) {return (T)*((unsigned long long*)bufferView.buf + index); };
 
     else if (strcmp(bufferView.format, "B") == 0)
-        return [](Py_buffer& bufferView, Py_ssize_t index) {return (float)*((unsigned char*)bufferView.buf + index); };
+        return [](Py_buffer& bufferView, Py_ssize_t index) {return (T)*((unsigned char*)bufferView.buf + index); };
 
     else if (strcmp(bufferView.format, "b") == 0)
-        return [](Py_buffer& bufferView, Py_ssize_t index) {return (float)*((signed char*)bufferView.buf + index); };
+        return [](Py_buffer& bufferView, Py_ssize_t index) {return (T)*((signed char*)bufferView.buf + index); };
 
     else if (strcmp(bufferView.format, "c") == 0)
-        return [](Py_buffer& bufferView, Py_ssize_t index) {return (float)*((char*)bufferView.buf + index); };
-    else
-    {
-        mvThrowPythonError(mvErrorCode::mvWrongType, "Unknown buffer type.");
-        mvThrowPythonError(mvErrorCode::mvWrongType, bufferView.format);
-        mvThrowPythonError(mvErrorCode::mvWrongType, "Currently supported buffer types f, d, l, B");
-        return nullptr;
-    }
-}
-
-static std::function<int(Py_buffer&, Py_ssize_t index)>
-BufferViewFunctionsInt(Py_buffer& bufferView)
-{
-    if (strcmp(bufferView.format, "f") == 0)
-        return [](Py_buffer& bufferView, Py_ssize_t index) {return (int)*((float*)bufferView.buf + index); };
-
-    else if (strcmp(bufferView.format, "d") == 0)
-        return [](Py_buffer& bufferView, Py_ssize_t index) {return (int)*((double*)bufferView.buf + index); };
-
-    else if (strcmp(bufferView.format, "i") == 0)
-        return [](Py_buffer& bufferView, Py_ssize_t index) {return (int)*((int*)bufferView.buf + index); };
-
-    else if (strcmp(bufferView.format, "I") == 0)
-        return [](Py_buffer& bufferView, Py_ssize_t index) {return (int)*((unsigned int*)bufferView.buf + index); };
-
-    else if (strcmp(bufferView.format, "l") == 0)
-        return [](Py_buffer& bufferView, Py_ssize_t index) {return (int)*((long*)bufferView.buf + index); };
-
-    else if (strcmp(bufferView.format, "L") == 0)
-        return [](Py_buffer& bufferView, Py_ssize_t index) {return (int)*((long long*)bufferView.buf + index); };
-
-    else if (strcmp(bufferView.format, "k") == 0)
-        return [](Py_buffer& bufferView, Py_ssize_t index) {return (int)*((unsigned long*)bufferView.buf + index); };
-
-    else if (strcmp(bufferView.format, "K") == 0)
-        return [](Py_buffer& bufferView, Py_ssize_t index) {return (int)*((unsigned long long*)bufferView.buf + index); };
-
-    else if (strcmp(bufferView.format, "B") == 0)
-        return [](Py_buffer& bufferView, Py_ssize_t index) {return (int)*((unsigned char*)bufferView.buf + index); };
-
-    else if (strcmp(bufferView.format, "b") == 0)
-        return [](Py_buffer& bufferView, Py_ssize_t index) {return (int)*((signed char*)bufferView.buf + index); };
-
-    else if (strcmp(bufferView.format, "c") == 0)
-        return [](Py_buffer& bufferView, Py_ssize_t index) {return (int)*((char*)bufferView.buf + index); };
+        return [](Py_buffer& bufferView, Py_ssize_t index) {return (T)*((char*)bufferView.buf + index); };
     else
     {
         mvThrowPythonError(mvErrorCode::mvWrongType, "Unknown buffer type.");
@@ -1129,7 +1086,7 @@ ToUCharVect(PyObject* value, const std::string& message)
         if (!PyObject_GetBuffer(value, &buffer_info,
                                 PyBUF_CONTIG_RO | PyBUF_FORMAT))
         {
-            auto BufferViewer = BufferViewFunctionsInt(buffer_info);
+            auto BufferViewer = BufferViewFunctions<int>(buffer_info);
 
             for (Py_ssize_t i = 0; i < buffer_info.len / buffer_info.itemsize; ++i)
             {
@@ -1181,7 +1138,7 @@ ToIntVect(PyObject* value, const std::string& message)
         if (!PyObject_GetBuffer(value, &buffer_info,
                                 PyBUF_CONTIG_RO | PyBUF_FORMAT))
         {
-            auto BufferViewer = BufferViewFunctionsInt(buffer_info);
+            auto BufferViewer = BufferViewFunctions<int>(buffer_info);
 
             for (Py_ssize_t i = 0; i < buffer_info.len / buffer_info.itemsize; ++i)
             {
@@ -1267,7 +1224,7 @@ ToFloatVect(PyObject* value, const std::string& message)
                                 PyBUF_CONTIG_RO | PyBUF_FORMAT))
         {
 
-            auto BufferViewer = BufferViewFunctionsFloat(buffer_info);
+            auto BufferViewer = BufferViewFunctions<float>(buffer_info);
             items.reserve(buffer_info.len / buffer_info.itemsize);
 
             for (Py_ssize_t i = 0; i < buffer_info.len / buffer_info.itemsize; ++i)
@@ -1319,7 +1276,7 @@ ToDoubleVect(PyObject* value, const std::string& message)
         if (!PyObject_GetBuffer(value, &buffer_info,
                                 PyBUF_CONTIG_RO | PyBUF_FORMAT))
         {
-            auto BufferViewer = BufferViewFunctionsFloat(buffer_info);
+            auto BufferViewer = BufferViewFunctions<double>(buffer_info);
             const Py_ssize_t size = buffer_info.len / buffer_info.itemsize;
             items.reserve(size);
             for (Py_ssize_t i = 0; i < size; ++i)
